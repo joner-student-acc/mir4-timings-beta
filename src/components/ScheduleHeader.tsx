@@ -72,6 +72,18 @@ export function ScheduleHeader({
                 Your Time:
                 <span className="text-gold-light font-semibold"> {detectedLabel} — {timeStr}</span>
               </p>
+                <p className="text-sm text-muted-foreground font-body">
+                  <span className="flex items-center gap-6">
+                    <span className="flex items-center gap-2">
+                      <span>Server Time:</span>
+                      <span className="text-gold-light font-semibold">{servers[server].label} — {serverTimeStr}</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span>Your Time:</span>
+                      <span className="text-gold-light font-semibold">{detectedLabel} — {timeStr}</span>
+                    </span>
+                  </span>
+                </p>
             </div>
           </div>
 

@@ -76,16 +76,24 @@ export const worldBosses: BossEntry[] = [
   { world: "L3-W6", map: "Bicheon Town", boss: "Bicheon Sura", times: ["10:30 AM", "4:30 PM", "10:30 PM", "4:30 AM"].map(p) },
   { world: "L3-W6", map: "Phantom Woods", boss: "Wuihan", times: ["11:30 AM", "5:30 PM", "11:30 PM", "5:30 AM"].map(p) },
   { world: "L3-W6", map: "Bicheon Labyrinth", boss: "Obscene Yeticlops", times: ["12:30 PM", "6:30 PM", "12:30 AM", "6:30 AM"].map(p) },
-  
-  {world: "L1-W1", map: "Unseo Town", boss: "Jihwa", times: ["2:30 AM", "5:30 AM", "8:30 AM", "11:30 AM", "2:30 PMs", "5:30 PM", "8:30 PM", "11:30 PM"].map(p) },
-  {world: "L1-W1", map: "Seven Valleys Mountain", boss: "Nighteyes Yaksha", times: ["3:30 AM", "9:30 AM", "3:30 PM", "9:30 PM"].map(p) },
-  {world: "L1-W1", map: "Seven Valleys Mountain", boss: "Black Carapace Dusk Armado", times: ["12:30 AM", "3:30 AM", "6:30 AM", "9:30 AM", "12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"].map(p) },
-  {world: "L1-W1", map: "Roaring Flame Island", boss: "Bulhu", times: ["4:30 AM", "10:30 AM", "4:30 PM", "10:30 PM"].map(p) },
 
-  {world: "L1-W2", map: "Nine Dragon Ice Field", boss: "Guemugwang", times: ["5:30 AM", "11:30 AM", "5:30 PM", "11:30 PM"].map(p) },
-  {world: "L1-W2", map: "Underground Jail", boss: "Do Maeongryong", times: ["6:30 AM", "12:30 PM", "6:30 PM", "12:30 AM"].map(p) },
-  {world: "L1-W2", map: "Underground Jail", boss: "Molgrash", times: ["1:30 AM", "4:30 AM", "7:30 AM", "10:30 AM", "1:30 PM", "4:30 PM", "7:30 PM", "10:30 PM"].map(p) },
-  {world: "L1-W2", map: "Nine Dragon Palace", boss: "Wi Gwangryeong", times: ["2:30 AM", "8:30 AM", "11:30 AM", "2:30 PM", "8:30 PM", "11:30 PM"].map(p) },
+  { world: "L1-W1", map: "Unseo Town", boss: "Jihwa", times: ["2:30 AM", "5:30 AM", "8:30 AM", "11:30 AM", "2:30 PMs", "5:30 PM", "8:30 PM", "11:30 PM"].map(p) },
+  { world: "L1-W1", map: "Seven Valleys Mountain", boss: "Nighteyes Yaksha", times: ["3:30 AM", "9:30 AM", "3:30 PM", "9:30 PM"].map(p) },
+  { world: "L1-W1", map: "Seven Valleys Mountain", boss: "Black Carapace Dusk Armado", times: ["12:30 AM", "3:30 AM", "6:30 AM", "9:30 AM", "12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"].map(p) },
+  { world: "L1-W1", map: "Roaring Flame Island", boss: "Bulhu", times: ["4:30 AM", "10:30 AM", "4:30 PM", "10:30 PM"].map(p) },
+
+  { world: "L1-W2", map: "Nine Dragon Ice Field", boss: "Guemugwang", times: ["5:30 AM", "11:30 AM", "5:30 PM", "11:30 PM"].map(p) },
+  { world: "L1-W2", map: "Underground Jail", boss: "Do Maeongryong", times: ["6:30 AM", "12:30 PM", "6:30 PM", "12:30 AM"].map(p) },
+  { world: "L1-W2", map: "Underground Jail", boss: "Molgrash", times: ["1:30 AM", "4:30 AM", "7:30 AM", "10:30 AM", "1:30 PM", "4:30 PM", "7:30 PM", "10:30 PM"].map(p) },
+  { world: "L1-W2", map: "Nine Dragon Palace", boss: "Wi Gwangryeong", times: ["2:30 AM", "8:30 AM", "11:30 AM", "2:30 PM", "8:30 PM", "11:30 PM"].map(p) },
+
+  { world: "L1-W3", map: "Primal Nefariox Ruins", boss: "Krog", times: ["7:30 AM", "1:30 PM", "7:30 PM", "1:30 AM"].map(p) },
+  { world: "L1-W3", map: "Frozen Gorge", boss: "Kelis", times: ["8:30 AM", "2:30 PM", "8:30 PM", "2:30 AM"].map(p) },
+  { world: "L1-W3", map: "Frozen Gorge", boss: "Talasa", times: ["8:30 AM", "11:30 AM", "2:30 AM", "5:30 AM", "8:30 PM", "11:30 PM", "2:30 AM", "5:30 AM", "8:30 AM"].map(p) },
+  { world: "L1-W3", map: "Ancient One's Old Castle", boss: "Barkas", times: ["5:30 AM", "9:30 AM", "5:30 PM", "9:30 PM"].map(p) },
+  { world: "L1-W3", map: "Hydra's Temple", boss: "Bargan", times: ["4:30 AM", "10:30 AM", "4:30 PM", "10:30 PM"].map(p) },
+  { world: "L1-W3", map: "Hydra's Temple", boss: "Morg", times: ["12:30 AM", "6:30 AM", "9:30 AM", "3:30 PM", "12:30 PM", "6:30 AM", "9:30 PM", "3:30 AM"].map(p) },
+  { world: "L1-W3", map: "Hydra's Temple", boss: "Bordo", times: ["5:30 AM", "11:30 AM", "11:30 PM", "5:30 PM"].map(p) },
 
   // Special Areas
   { world: "Purg", map: "Purgatory", boss: "Purgatory", times: ["6:00 AM", "12:00 PM", "6:00 PM", "12:00 AM"].map(p) },
@@ -94,10 +102,14 @@ export const worldBosses: BossEntry[] = [
   { world: "W1/w7/W2/W3", map: "Mirage", boss: "Mirage WB", times: ["4:00 AM"].map(p), baseServerOffset: 2 },
   { world: "W8/W4/W5/w6", map: "Mirage", boss: "Mirage WB", times: ["6:00 AM"].map(p), baseServerOffset: 2 },
   { world: "MS", map: "Leaders III", boss: "Leaders III Boss", times: ["6:00 AM", "9:00 AM", "12:00 PM", "3:00 PM", "6:00 PM", "9:00 PM", "12:00 AM", "3:00 AM"].map(p) },
-  {world: "MS", map: "MS 11/12", boss: "Frenzy Chamber", times: ["8:00 AM", "11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM", "11:00 PM", "2:00 AM", "5:00 AM"].map(p) },
-    {world: "MS", map: "MS 11/12", boss: "Fury Chamber", times: ["12:30 AM", "3:30 AM", "6:30 AM" ,"9:30 AM", "12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"].map(p) },
-  { world: "SP", map: "South", boss: "SP Red Boss", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
-  { world: "SP", map: "North", boss: "SP Red Boss", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
+  { world: "MS", map: "MS 11/12", boss: "Frenzy Chamber", times: ["8:00 AM", "11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM", "11:00 PM", "2:00 AM", "5:00 AM"].map(p) },
+  { world: "MS", map: "MS 11/12", boss: "Fury Chamber", times: ["12:30 AM", "3:30 AM", "6:30 AM", "9:30 AM", "12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"].map(p) },
+  { world: "SP", map: "SP10", boss: "North", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
+  { world: "SP", map: "SP10", boss: "South", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
+
+  { world: "SP", map: "SP11/12", boss: "", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
+  { world: "SP", map: "SP11/12", boss: "SP Red Boss", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
+
 ];
 
 // Apply rotation after worldBosses is defined

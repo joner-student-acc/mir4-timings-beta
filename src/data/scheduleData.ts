@@ -107,7 +107,7 @@ export const worldBosses: BossEntry[] = [
  
   { world: "SP", map: "SP", boss: "North", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
   { world: "SP", map: "SP", boss: "South", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
-  { world: "SP", map: "SP 12", boss: "Middle", times: ["1:00 AM", "7:00 AM", "1:00 PM", "7:00 PM"].map(p) },
+  { world: "SP", map: "SP 12", boss: "Middle", times: ["3:00 AM", "9:00 AM", "3:00 PM", "9:00 PM"].map(p) },
 
 ];
 

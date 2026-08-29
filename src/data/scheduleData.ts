@@ -109,6 +109,8 @@ export const worldBosses: BossEntry[] = [
   { world: "SP", map: "SP", boss: "South", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
   { world: "SP", map: "SP 12", boss: "Middle", times: ["3:00 AM", "9:00 AM", "3:00 PM", "9:00 PM"].map(p) },
 
+  { world: "Roaring/Hydra", map: "Roaring/Hydra", boss: "Orbs", times: ["3:00 AM", "9:00 AM", "3:00 PM", "9:00 PM"].map(p) },
+  { world: "Palace", map: "Palace", boss: "Orbs", times: ["5:00 AM", "11:00 AM", "5:00 PM", "11:00 PM"].map(p) },
 ];
 
 // Apply rotation after worldBosses is defined

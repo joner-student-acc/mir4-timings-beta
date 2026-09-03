@@ -105,8 +105,8 @@ export const worldBosses: BossEntry[] = [
   { world: "MS", map: "MS 11/12", boss: "Frenzy Chamber", times: ["8:00 AM", "11:00 AM", "2:00 PM", "5:00 PM", "8:00 PM", "11:00 PM", "2:00 AM", "5:00 AM"].map(p) },
   { world: "MS", map: "MS 11/12", boss: "Fury Chamber", times: ["12:30 AM", "3:30 AM", "6:30 AM", "9:30 AM", "12:30 PM", "3:30 PM", "6:30 PM", "9:30 PM"].map(p) },
  
-  { world: "SP", map: "SP", boss: "North", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
-  { world: "SP", map: "SP", boss: "South", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
+  { world: "SP", map: "SP", boss: "South", times: ["1:00 AM", "7:00 PM", "1:00 PM", "7:00 AM"].map(p) },
+  { world: "SP", map: "SP", boss: "North", times: ["10:00 AM", "4:00 PM", "10:00 PM", "4:00 AM"].map(p) },
   { world: "SP", map: "SP 12", boss: "Middle", times: ["3:00 AM", "9:00 AM", "3:00 PM", "9:00 PM"].map(p) },
 
   { world: "Roaring/Hydra", map: "Roaring/Hydra", boss: "Orbs", times: ["3:00 AM", "9:00 AM", "3:00 PM", "9:00 PM"].map(p) },

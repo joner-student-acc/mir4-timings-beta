@@ -1,5 +1,5 @@
 import { StatusBadge } from "@/components/StatusBadge";
-import { ScheduleStatus } from "@/lib/timeUtils";
+import { ScheduleStatus, parseLabelToMin, parseRangeEndToMin, formatCountdown } from "@/lib/timeUtils";
 import { cn } from "@/lib/utils";
 import type { UnifiedRow } from "@/types/schedule";
 
@@ -39,15 +39,39 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
     </button>
   );
 
-  const parseLabelToMin = (label: string): number | null => {
-    const match = label.match(/(\d+):(\d+)\s*(AM|PM)/i);
-    if (!match) return null;
-    let h = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    const ampm = match[3].toUpperCase();
-    if (ampm === "PM" && h !== 12) h += 12;
-    if (ampm === "AM" && h === 12) h = 0;
-    return h * 60 + m;
+  const getRowCountdown = (row: UnifiedRow): string | null => {
+    if (status === "ongoing") {
+      const ongoingEntry = row.timesDisplay.find((t) => t.status === "ongoing");
+      if (!ongoingEntry) return null;
+
+      if (row.type === "event") {
+        const endMin = parseRangeEndToMin(ongoingEntry.label);
+        if (endMin === null) return "Live now";
+        const remaining = ((endMin - currentMin) % 1440 + 1440) % 1440;
+        return `Ends in ${formatCountdown(remaining)}`;
+      }
+
+      const startMin = parseLabelToMin(ongoingEntry.label);
+      if (startMin === null) return null;
+      const since = ((currentMin - startMin) % 1440 + 1440) % 1440;
+      const remaining = Math.max(0, 30 - since);
+      return `Ends in ${formatCountdown(remaining)}`;
+    }
+
+    if (status === "upcoming") {
+      let minDelta = Infinity;
+      for (const t of row.timesDisplay) {
+        if (t.status !== "upcoming") continue;
+        const mins = parseLabelToMin(t.label);
+        if (mins === null) continue;
+        const delta = ((mins - currentMin) % 1440 + 1440) % 1440;
+        if (delta > 0 && delta < minDelta) minDelta = delta;
+      }
+      if (!Number.isFinite(minDelta)) return null;
+      return `In ${formatCountdown(minDelta)}`;
+    }
+
+    return null;
   };
 
   // For upcoming table, find the single globally-next time across all rows (after conversion)
@@ -120,6 +144,8 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
                 return aa - bb;
               });
 
+              const countdown = getRowCountdown(row);
+
               return (
                 <tr key={i} className={cn(
                   "border-b border-border/50 transition-colors",
@@ -127,8 +153,21 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
                   status === "upcoming" && i === lastRowWithNext && "border-b-2 border-b-upcoming/60",
                 )}>
                 <td className="px-4 py-2.5 font-semibold text-foreground">
-                  {row.name}
-                  <span className="block sm:hidden text-xs text-muted-foreground font-normal">{row.subName}</span>
+                  <div className="flex flex-col items-start gap-1">
+                    <span>{row.name}</span>
+                    {countdown && (
+                      <span
+                        className={cn(
+                          "inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-display font-medium tracking-wide whitespace-nowrap",
+                          status === "ongoing" && "bg-ongoing/20 text-ongoing-foreground border border-ongoing/40",
+                          status === "upcoming" && "bg-upcoming/20 text-upcoming-foreground border border-upcoming/40",
+                        )}
+                      >
+                        {countdown}
+                      </span>
+                    )}
+                  </div>
+                  <span className="block sm:hidden text-xs text-muted-foreground font-normal mt-0.5">{row.subName}</span>
                   {row.world && <span className="block sm:hidden text-xs text-muted-foreground font-normal">{row.world}</span>}
                 </td>
                 <td className="px-4 py-2.5 text-muted-foreground hidden sm:table-cell">
@@ -185,7 +224,7 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
                           !isGlobalNext && t.status === "upcoming" && (status === "upcoming" ? "bg-upcoming/30 text-upcoming-foreground font-semibold" : "text-upcoming-foreground font-semibold opacity-30"),
                           t.status === "finished" && "text-upcoming-foreground opacity-30 font-semibold",
                         )}>
-                          {fmt(t.serverLabel, use24hServer)}
+                          {t.serverLabel ? fmt(t.serverLabel, use24hServer) : ""}
                         </span>
                       );
                     })}

@@ -1,10 +1,20 @@
 
 import { getServerDate, ServerRegion, servers, viewingTimezones, formatUtcOffset, AUTO_DETECT_VALUE, detectLocalUtcOffset } from "@/lib/timeUtils";
+import { cn } from "@/lib/utils";
+import type { WorldFilter } from "@/types/schedule";
 import { useEffect, useState } from "react";
 
+const CATEGORY_FILTERS: { key: WorldFilter; label: string }[] = [
+  { key: "ALL", label: "All" },
+  { key: "EVENTS", label: "Events" },
+  { key: "L3", label: "L3" },
+  { key: "L1", label: "L1" },
+  { key: "SPECIAL", label: "Special" },
+];
+
 interface Props {
-  worldFilter: string;
-  setWorldFilter: (w: string) => void;
+  worldFilter: WorldFilter;
+  setWorldFilter: (w: WorldFilter) => void;
   search: string;
   setSearch: (s: string) => void;
   server: ServerRegion;
@@ -54,9 +64,6 @@ export function ScheduleHeader({
     ? `Auto (${formatUtcOffset(viewingOffset)})`
     : viewingTimezones.find(tz => tz.utcOffset === viewingOffset)?.label ?? formatUtcOffset(viewingOffset);
 
-  const detectedOffset = detectLocalUtcOffset();
-  const detectedLabel = viewingTimezones.find(tz => tz.utcOffset === detectedOffset)?.label ?? formatUtcOffset(detectedOffset);
-
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
       <div className="container py-3">
@@ -70,7 +77,7 @@ export function ScheduleHeader({
                 Server Time: <span className="text-gold-light font-semibold">{servers[server].label} — {serverTimeStr}</span>
                 {" · "}
                 Your Time:
-                <span className="text-gold-light font-semibold"> {detectedLabel} — {timeStr}</span>
+                <span className="text-gold-light font-semibold"> {viewingLabel} — {timeStr}</span>
               </p>
             </div>
           </div>
@@ -121,6 +128,31 @@ export function ScheduleHeader({
                 onChange={(e) => setSearch(e.target.value)}
                 className="bg-secondary text-secondary-foreground border border-border rounded px-3 py-1.5 text-sm font-body placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring w-48"
               />
+            </div>
+
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm uppercase tracking-wider text-muted-foreground font-display">Category</span>
+              <div role="group" aria-label="Filter by category" className="flex items-center gap-1 flex-wrap">
+                {CATEGORY_FILTERS.map((cat) => {
+                  const active = worldFilter === cat.key;
+                  return (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setWorldFilter(cat.key)}
+                      className={cn(
+                        "px-2.5 py-1.5 rounded border text-xs font-display font-semibold uppercase tracking-wider transition-colors",
+                        active
+                          ? "bg-gold/20 text-gold border-gold/50"
+                          : "bg-secondary text-muted-foreground border-border hover:text-foreground hover:bg-accent",
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

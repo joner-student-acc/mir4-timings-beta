@@ -205,3 +205,49 @@ export function formatUtcOffset(offset: number): string {
   if (m === 0) return `UTC${sign}${h}`;
   return `UTC${sign}${h}:${String(m).padStart(2, "0")}`;
 }
+
+/**
+ * Parse the first "h:MM AM/PM" time in a label (including the start time of range labels)
+ * into minutes since midnight (0..1439), or null if no valid time is found.
+ */
+export function parseLabelToMin(label: string): number | null {
+  const match = label.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!match) return null;
+  let h = parseInt(match[1], 10);
+  const m = parseInt(match[2], 10);
+  if (h < 1 || h > 12 || m < 0 || m > 59) return null;
+  const ampm = match[3].toUpperCase();
+  if (ampm === "PM" && h !== 12) h += 12;
+  if (ampm === "AM" && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+/**
+ * Parse the end "h:MM AM/PM" time from a range label like "3:00 PM – 7:00 PM"
+ * into minutes since midnight, or null if not a range label.
+ */
+export function parseRangeEndToMin(label: string): number | null {
+  const matches = [...label.matchAll(/(\d{1,2}):(\d{2})\s*(AM|PM)/gi)];
+  if (matches.length < 2) return null;
+  const last = matches[matches.length - 1];
+  let h = parseInt(last[1], 10);
+  const m = parseInt(last[2], 10);
+  if (h < 1 || h > 12 || m < 0 || m > 59) return null;
+  const ampm = last[3].toUpperCase();
+  if (ampm === "PM" && h !== 12) h += 12;
+  if (ampm === "AM" && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+/**
+ * Format a positive minute delta into a concise countdown string (e.g. "14m", "1h 20m", "2h").
+ */
+export function formatCountdown(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 1) return "<1m";
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0) return `${m}m`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}m`;
+}

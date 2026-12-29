@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# UnderGrind HQ automatic hygiene
+.env
+.env.*
+node_modules/
+.undergrind/CHAT_HISTORY.json
+.undergrind/attachments/
+.undergrind/reviews/

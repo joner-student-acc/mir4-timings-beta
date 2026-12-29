@@ -1,5 +1,7 @@
 import { ScheduleStatus } from "@/lib/timeUtils";
 
+export type WorldFilter = "ALL" | "EVENTS" | "L3" | "L1" | "SPECIAL";
+
 export type UnifiedRow = {
   type: "boss" | "event";
   name: string;

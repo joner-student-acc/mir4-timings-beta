@@ -251,3 +251,28 @@ export function formatCountdown(minutes: number): string {
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
 }
+
+/**
+ * Compute the ongoing badge label for an active boss or event entry.
+ * - Range events ("3:00 PM – 7:00 PM"): "Ends in Xh Ym"
+ * - Point events ("5:00 PM"): "Live now"
+ * - Bosses ("2:30 PM"): "Just now" (0m) or "Xm ago" (with midnight wrap)
+ */
+export function getOngoingCountdownLabel(
+  type: "boss" | "event",
+  label: string,
+  currentMin: number
+): string | null {
+  if (type === "event") {
+    const endMin = parseRangeEndToMin(label);
+    if (endMin === null) return "Live now";
+    const remaining = ((endMin - currentMin) % 1440 + 1440) % 1440;
+    return `Ends in ${formatCountdown(remaining)}`;
+  }
+
+  const startMin = parseLabelToMin(label);
+  if (startMin === null) return null;
+  const since = ((currentMin - startMin) % 1440 + 1440) % 1440;
+  if (since === 0) return "Just now";
+  return `${formatCountdown(since)} ago`;
+}

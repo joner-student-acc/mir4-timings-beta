@@ -12,6 +12,7 @@ import {
   parseLabelToMin,
   parseRangeEndToMin,
   formatCountdown,
+  getOngoingCountdownLabel,
   servers,
 } from "@/lib/timeUtils";
 
@@ -47,7 +48,7 @@ describe("timeUtils", () => {
     expect(convertTime("22:00", servers.NA.utcOffset, manilaOffset)).toBe("10:00");
     expect(convertTime("22:00", servers.SA.utcOffset, manilaOffset)).toBe("09:00");
 
-    // Mirage WB W8/W4/W5/W6 at 00:00 Server Time viewed from UTC+0
+    // Midnight 00:00 Server Time viewed from UTC+0
     expect(convertTime("00:00", servers.ASIA.utcOffset, 0)).toBe("16:00");
     expect(convertTime("00:00", servers.EU.utcOffset, 0)).toBe("22:00");
     expect(convertTime("00:00", servers.NA.utcOffset, 0)).toBe("04:00");
@@ -108,6 +109,27 @@ describe("timeUtils", () => {
     expect(formatCountdown(14)).toBe("14m");
     expect(formatCountdown(60)).toBe("1h");
     expect(formatCountdown(80)).toBe("1h 20m");
+  });
+
+  it("computes ongoing countdown labels for bosses, range events, and point events", () => {
+    // Bosses (single spawn time)
+    expect(getOngoingCountdownLabel("boss", "2:30 PM", 14 * 60 + 30)).toBe("Just now");
+    expect(getOngoingCountdownLabel("boss", "2:30 PM", 14 * 60 + 31)).toBe("1m ago");
+    expect(getOngoingCountdownLabel("boss", "2:30 PM", 14 * 60 + 42)).toBe("12m ago");
+    expect(getOngoingCountdownLabel("boss", "2:30 PM", 14 * 60 + 59)).toBe("29m ago");
+    // Boss midnight wrap
+    expect(getOngoingCountdownLabel("boss", "11:50 PM", 5)).toBe("15m ago");
+    expect(getOngoingCountdownLabel("boss", "11:55 PM", 0)).toBe("5m ago");
+    expect(getOngoingCountdownLabel("boss", "invalid", 600)).toBeNull();
+
+    // Timed range events (including midnight wrap)
+    expect(getOngoingCountdownLabel("event", "3:00 PM – 7:00 PM", 16 * 60 + 40)).toBe("Ends in 2h 20m");
+    expect(getOngoingCountdownLabel("event", "9:00 PM – 1:00 AM", 23 * 60 + 30)).toBe("Ends in 1h 30m");
+    expect(getOngoingCountdownLabel("event", "9:00 PM – 1:00 AM", 45)).toBe("Ends in 15m");
+
+    // Point events (Juja, weekly bosses)
+    expect(getOngoingCountdownLabel("event", "11:00 AM", 11 * 60 + 5)).toBe("Live now");
+    expect(getOngoingCountdownLabel("event", "10:00 PM", 22 * 60 + 10)).toBe("Live now");
   });
 });
 
@@ -206,8 +228,8 @@ describe("scheduleData integrity", () => {
 
     const mirageEntries = worldBosses.filter((b) => b.boss === "Mirage WB");
     expect(mirageEntries.map((b) => b.world)).toEqual(["W1/W7/W2/W3", "W8/W4/W5/W6"]);
-    expect(mirageEntries[0].times).toEqual(["08:00", "22:00"]);
-    expect(mirageEntries[1].times).toEqual(["10:00", "00:00"]);
+    expect(mirageEntries[0].times).toEqual(["22:00"]);
+    expect(mirageEntries[1].times).toEqual(["00:00"]);
   });
 
   it("has valid event start/end hours, minutes, and daysOfWeek", () => {

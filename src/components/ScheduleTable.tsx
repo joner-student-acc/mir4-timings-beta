@@ -1,5 +1,5 @@
 import { StatusBadge } from "@/components/StatusBadge";
-import { ScheduleStatus, parseLabelToMin, parseRangeEndToMin, formatCountdown } from "@/lib/timeUtils";
+import { ScheduleStatus, parseLabelToMin, formatCountdown, getOngoingCountdownLabel } from "@/lib/timeUtils";
 import { cn } from "@/lib/utils";
 import type { UnifiedRow } from "@/types/schedule";
 
@@ -43,19 +43,7 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
     if (status === "ongoing") {
       const ongoingEntry = row.timesDisplay.find((t) => t.status === "ongoing");
       if (!ongoingEntry) return null;
-
-      if (row.type === "event") {
-        const endMin = parseRangeEndToMin(ongoingEntry.label);
-        if (endMin === null) return "Live now";
-        const remaining = ((endMin - currentMin) % 1440 + 1440) % 1440;
-        return `Ends in ${formatCountdown(remaining)}`;
-      }
-
-      const startMin = parseLabelToMin(ongoingEntry.label);
-      if (startMin === null) return null;
-      const since = ((currentMin - startMin) % 1440 + 1440) % 1440;
-      const remaining = Math.max(0, 30 - since);
-      return `Ends in ${formatCountdown(remaining)}`;
+      return getOngoingCountdownLabel(row.type, ongoingEntry.label, currentMin);
     }
 
     if (status === "upcoming") {

@@ -1,4 +1,5 @@
 
+import { Check, RotateCcw } from "lucide-react";
 import { getServerDate, ServerRegion, servers, viewingTimezones, formatUtcOffset, AUTO_DETECT_VALUE, detectLocalUtcOffset } from "@/lib/timeUtils";
 import { cn } from "@/lib/utils";
 import type { WorldFilter } from "@/types/schedule";
@@ -23,12 +24,15 @@ interface Props {
   setViewingOffset: (o: number) => void;
   viewingMode: string;
   setViewingMode: (m: string) => void;
+  completedCount: number;
+  onResetCompleted: () => void;
 }
 
 export function ScheduleHeader({
   worldFilter, setWorldFilter, search, setSearch,
   server, setServer, viewingOffset, setViewingOffset,
   viewingMode, setViewingMode,
+  completedCount, onResetCompleted,
 }: Props) {
   const viewingTzOffset = viewingOffset;
   const [clock, setClock] = useState(getServerDate(viewingTzOffset));
@@ -80,6 +84,27 @@ export function ScheduleHeader({
                 <span className="text-gold-light font-semibold"> {viewingLabel} — {timeStr}</span>
               </p>
             </div>
+
+            {completedCount > 0 && (
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-gold/40 bg-gold/15 text-gold text-xs font-display font-semibold uppercase tracking-wider"
+                  title="Resets automatically every Monday at 12:00 AM Server Time"
+                >
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  Done ({completedCount})
+                </span>
+                <button
+                  type="button"
+                  onClick={onResetCompleted}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-xs font-display font-semibold uppercase tracking-wider focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  title="Clear all completed entries for the active server"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Done
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">

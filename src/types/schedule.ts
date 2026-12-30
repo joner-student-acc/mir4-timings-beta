@@ -3,6 +3,7 @@ import { ScheduleStatus } from "@/lib/timeUtils";
 export type WorldFilter = "ALL" | "EVENTS" | "L3" | "L1" | "SPECIAL";
 
 export type UnifiedRow = {
+  id: string;
   type: "boss" | "event";
   name: string;
   subName: string;

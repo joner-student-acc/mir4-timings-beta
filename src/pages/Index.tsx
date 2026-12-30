@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { schedule, BossEntry, EventEntry } from "@/data/scheduleData";
 import { ScheduleHeader } from "@/components/ScheduleHeader";
 import { ScheduleTable } from "@/components/ScheduleTable";
@@ -10,6 +10,7 @@ import {
   getRowStatus,
   getServerDate,
   getServerTime,
+  getServerWeekKey,
   ScheduleStatus,
   ServerRegion,
   servers,
@@ -84,6 +85,43 @@ function formatEventTimes(
 
 const statusOrder: Record<ScheduleStatus, number> = { ongoing: 0, upcoming: 1, finished: 2 };
 
+const COMPLETED_STORAGE_KEY = "mir4-completed-v1";
+
+type CompletedServerState = {
+  weekKey: string;
+  ids: string[];
+};
+
+type CompletedStore = Partial<Record<ServerRegion, CompletedServerState>>;
+
+function loadCompletedStore(): CompletedStore {
+  try {
+    const raw = localStorage.getItem(COMPLETED_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const sanitized: CompletedStore = {};
+    for (const region of Object.keys(servers) as ServerRegion[]) {
+      const entry = (parsed as Record<string, unknown>)[region];
+      if (
+        entry &&
+        typeof entry === "object" &&
+        !Array.isArray(entry) &&
+        typeof (entry as CompletedServerState).weekKey === "string" &&
+        Array.isArray((entry as CompletedServerState).ids)
+      ) {
+        sanitized[region] = {
+          weekKey: (entry as CompletedServerState).weekKey,
+          ids: (entry as CompletedServerState).ids.filter((id): id is string => typeof id === "string"),
+        };
+      }
+    }
+    return sanitized;
+  } catch {
+    return {};
+  }
+}
+
 function loadFromStorage<T>(key: string, fallback: T): T {
   try {
     const v = localStorage.getItem(key);
@@ -111,6 +149,9 @@ const Index = () => {
   const [use24hServer, setUse24hServer] = useState<boolean>(() =>
     loadFromStorage("mir4-use24h-server", false)
   );
+  const [completedByServer, setCompletedByServer] = useState<CompletedStore>(() =>
+    loadCompletedStore()
+  );
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -136,6 +177,62 @@ const Index = () => {
   }, []);
 
   const serverOffset = servers[server].utcOffset;
+  const currentWeekKey = getServerWeekKey(serverOffset);
+
+  useEffect(() => {
+    setCompletedByServer((prev) => {
+      const existing = prev[server];
+      if (existing && existing.weekKey !== currentWeekKey) {
+        return {
+          ...prev,
+          [server]: { weekKey: currentWeekKey, ids: [] },
+        };
+      }
+      return prev;
+    });
+  }, [server, currentWeekKey]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(completedByServer));
+    } catch {
+      // Ignore storage quota/availability errors
+    }
+  }, [completedByServer]);
+
+  const activeCompletedIds = useMemo(() => {
+    const entry = completedByServer[server];
+    if (!entry || entry.weekKey !== currentWeekKey) return [];
+    return entry.ids;
+  }, [completedByServer, server, currentWeekKey]);
+
+  const completedSet = useMemo(() => new Set(activeCompletedIds), [activeCompletedIds]);
+
+  const toggleCompleted = useCallback(
+    (id: string) => {
+      setCompletedByServer((prev) => {
+        const existing = prev[server];
+        const currentIds =
+          existing && existing.weekKey === currentWeekKey ? existing.ids : [];
+        const nextIds = currentIds.includes(id)
+          ? currentIds.filter((item) => item !== id)
+          : [...currentIds, id];
+        return {
+          ...prev,
+          [server]: { weekKey: currentWeekKey, ids: nextIds },
+        };
+      });
+    },
+    [server, currentWeekKey]
+  );
+
+  const resetCompleted = useCallback(() => {
+    setCompletedByServer((prev) => ({
+      ...prev,
+      [server]: { weekKey: currentWeekKey, ids: [] },
+    }));
+  }, [server, currentWeekKey]);
+
   const searchLower = search.toLowerCase();
   const { hour, min } = getServerTime(viewingOffset);
   const currentMin = hour * 60 + min;
@@ -159,10 +256,12 @@ const Index = () => {
 
         const status = getEventStatus(entry, currentMin, viewingOffset, serverOffset);
         const { label, serverLabel } = formatEventTimes(entry, viewingOffset, serverOffset);
+        const subName = entry.period || "Event";
         result.push({
+          id: `event:${entry.world ?? ""}:${subName}:${entry.name}`,
           type: "event",
           name: entry.name,
-          subName: entry.period || "Event",
+          subName,
           world: entry.world,
           timesDisplay: [{ label, serverLabel, status, isNext: status === "upcoming" }],
           rowStatus: status,
@@ -219,6 +318,7 @@ const Index = () => {
       if (rowStatus === "upcoming" && bestIdx >= 0) rawTimes[bestIdx].isNext = true;
 
       result.push({
+        id: `boss:${entry.world ?? ""}:${entry.map}:${entry.boss}`,
         type: "boss",
         name: entry.boss,
         subName: entry.map,
@@ -271,6 +371,8 @@ const Index = () => {
         setViewingOffset={setViewingOffset}
         viewingMode={viewingMode}
         setViewingMode={setViewingMode}
+        completedCount={activeCompletedIds.length}
+        onResetCompleted={resetCompleted}
       />
       <main className="container py-6 space-y-6">
         <ScheduleTable
@@ -282,6 +384,8 @@ const Index = () => {
           setUse24hYour={setUse24hYour}
           use24hServer={use24hServer}
           setUse24hServer={setUse24hServer}
+          completedIds={completedSet}
+          onToggleCompleted={toggleCompleted}
         />
         <ScheduleTable
           items={grouped.upcoming}
@@ -292,6 +396,8 @@ const Index = () => {
           setUse24hYour={setUse24hYour}
           use24hServer={use24hServer}
           setUse24hServer={setUse24hServer}
+          completedIds={completedSet}
+          onToggleCompleted={toggleCompleted}
         />
         <ScheduleTable
           items={grouped.finished}
@@ -302,6 +408,8 @@ const Index = () => {
           setUse24hYour={setUse24hYour}
           use24hServer={use24hServer}
           setUse24hServer={setUse24hServer}
+          completedIds={completedSet}
+          onToggleCompleted={toggleCompleted}
         />
 
         {rows.length === 0 && (

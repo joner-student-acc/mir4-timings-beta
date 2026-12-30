@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ScheduleStatus, parseLabelToMin, formatCountdown, getOngoingCountdownLabel } from "@/lib/timeUtils";
 import { cn } from "@/lib/utils";
@@ -12,9 +13,22 @@ interface Props {
   setUse24hYour: (v: boolean) => void;
   use24hServer: boolean;
   setUse24hServer: (v: boolean) => void;
+  completedIds: Set<string>;
+  onToggleCompleted: (id: string) => void;
 }
 
-export function ScheduleTable({ items, label, status, currentMin, use24hYour, setUse24hYour, use24hServer, setUse24hServer }: Props) {
+export function ScheduleTable({
+  items,
+  label,
+  status,
+  currentMin,
+  use24hYour,
+  setUse24hYour,
+  use24hServer,
+  setUse24hServer,
+  completedIds,
+  onToggleCompleted,
+}: Props) {
   if (items.length === 0) return null;
 
   /** Convert "h:MM AM/PM" to "HH:MM" 24h or keep as-is */
@@ -133,30 +147,51 @@ export function ScheduleTable({ items, label, status, currentMin, use24hYour, se
               });
 
               const countdown = getRowCountdown(row);
+              const isCompleted = completedIds.has(row.id);
 
               return (
-                <tr key={i} className={cn(
-                  "border-b border-border/50 transition-colors",
+                <tr key={row.id} className={cn(
+                  "border-b border-border/50 transition-all",
                   row.rowStatus === "ongoing" && "bg-ongoing/5",
                   status === "upcoming" && i === lastRowWithNext && "border-b-2 border-b-upcoming/60",
+                  isCompleted && "opacity-50 hover:opacity-75",
                 )}>
                 <td className="px-4 py-2.5 font-semibold text-foreground">
-                  <div className="flex flex-col items-start gap-1">
-                    <span>{row.name}</span>
-                    {countdown && (
-                      <span
-                        className={cn(
-                          "inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-display font-medium tracking-wide whitespace-nowrap",
-                          status === "ongoing" && "bg-ongoing/20 text-ongoing-foreground border border-ongoing/40",
-                          status === "upcoming" && "bg-upcoming/20 text-upcoming-foreground border border-upcoming/40",
-                        )}
-                      >
-                        {countdown}
+                  <div className="flex items-start gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onToggleCompleted(row.id)}
+                      aria-pressed={isCompleted}
+                      aria-label={isCompleted ? `Mark ${row.name} as not completed` : `Mark ${row.name} as completed`}
+                      title={isCompleted ? "Unmark completed" : "Mark as completed"}
+                      className={cn(
+                        "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                        isCompleted
+                          ? "border-gold/70 bg-gold/25 text-gold"
+                          : "border-border bg-secondary/70 text-transparent hover:border-gold/50",
+                      )}
+                    >
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </button>
+                    <div className="flex flex-col items-start gap-1 min-w-0">
+                      <span className={cn(isCompleted && "line-through text-muted-foreground")}>
+                        {row.name}
                       </span>
-                    )}
+                      {countdown && (
+                        <span
+                          className={cn(
+                            "inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-display font-medium tracking-wide whitespace-nowrap",
+                            status === "ongoing" && "bg-ongoing/20 text-ongoing-foreground border border-ongoing/40",
+                            status === "upcoming" && "bg-upcoming/20 text-upcoming-foreground border border-upcoming/40",
+                          )}
+                        >
+                          {countdown}
+                        </span>
+                      )}
+                      <span className="block sm:hidden text-xs text-muted-foreground font-normal mt-0.5">{row.subName}</span>
+                      {row.world && <span className="block sm:hidden text-xs text-muted-foreground font-normal">{row.world}</span>}
+                    </div>
                   </div>
-                  <span className="block sm:hidden text-xs text-muted-foreground font-normal mt-0.5">{row.subName}</span>
-                  {row.world && <span className="block sm:hidden text-xs text-muted-foreground font-normal">{row.world}</span>}
                 </td>
                 <td className="px-4 py-2.5 text-muted-foreground hidden sm:table-cell">
                   {row.subName}

@@ -13,6 +13,7 @@ import {
   parseRangeEndToMin,
   formatCountdown,
   getOngoingCountdownLabel,
+  getServerWeekKey,
   servers,
 } from "@/lib/timeUtils";
 
@@ -130,6 +131,41 @@ describe("timeUtils", () => {
     // Point events (Juja, weekly bosses)
     expect(getOngoingCountdownLabel("event", "11:00 AM", 11 * 60 + 5)).toBe("Live now");
     expect(getOngoingCountdownLabel("event", "10:00 PM", 22 * 60 + 10)).toBe("Live now");
+  });
+
+  it("computes Monday 00:00 Server Time week keys across boundaries and UTC offsets", () => {
+    // ASIA (UTC+8): Sunday 2026-04-19 23:59 -> Monday 2026-04-20 00:00
+    const asiaSun2359 = new Date("2026-04-19T15:59:00Z"); // 23:59 UTC+8
+    const asiaMon0000 = new Date("2026-04-19T16:00:00Z"); // 00:00 UTC+8
+    expect(getServerWeekKey(servers.ASIA.utcOffset, asiaSun2359)).toBe("2026-04-13");
+    expect(getServerWeekKey(servers.ASIA.utcOffset, asiaMon0000)).toBe("2026-04-20");
+
+    // Mid-week days (Tue..Sat) in ASIA all resolve to the same Monday
+    expect(getServerWeekKey(servers.ASIA.utcOffset, new Date("2026-04-21T04:00:00Z"))).toBe("2026-04-20"); // Tue
+    expect(getServerWeekKey(servers.ASIA.utcOffset, new Date("2026-04-22T12:00:00Z"))).toBe("2026-04-20"); // Wed
+    expect(getServerWeekKey(servers.ASIA.utcOffset, new Date("2026-04-24T00:00:00Z"))).toBe("2026-04-20"); // Fri
+    expect(getServerWeekKey(servers.ASIA.utcOffset, new Date("2026-04-25T15:00:00Z"))).toBe("2026-04-20"); // Sat
+
+    // Multiple server offsets at the same UTC instant (2026-04-19T22:00:00Z):
+    // ASIA (+8) = Mon 06:00 -> 2026-04-20
+    // INMENA (+6) = Mon 04:00 -> 2026-04-20
+    // EU (+2) = Mon 00:00 -> 2026-04-20
+    // SA (-3) = Sun 19:00 -> 2026-04-13
+    // NA (-4) = Sun 18:00 -> 2026-04-13
+    const splitInstant = new Date("2026-04-19T22:00:00Z");
+    expect(getServerWeekKey(servers.ASIA.utcOffset, splitInstant)).toBe("2026-04-20");
+    expect(getServerWeekKey(servers.INMENA.utcOffset, splitInstant)).toBe("2026-04-20");
+    expect(getServerWeekKey(servers.EU.utcOffset, splitInstant)).toBe("2026-04-20");
+    expect(getServerWeekKey(servers.SA.utcOffset, splitInstant)).toBe("2026-04-13");
+    expect(getServerWeekKey(servers.NA.utcOffset, splitInstant)).toBe("2026-04-13");
+
+    // NA (UTC-4) Sunday 23:59 -> Monday 00:00 boundary
+    expect(getServerWeekKey(servers.NA.utcOffset, new Date("2026-04-20T03:59:00Z"))).toBe("2026-04-13");
+    expect(getServerWeekKey(servers.NA.utcOffset, new Date("2026-04-20T04:00:00Z"))).toBe("2026-04-20");
+
+    // Month and year boundary rollovers
+    expect(getServerWeekKey(0, new Date("2026-04-01T12:00:00Z"))).toBe("2026-03-30");
+    expect(getServerWeekKey(0, new Date("2026-01-01T12:00:00Z"))).toBe("2025-12-29");
   });
 });
 

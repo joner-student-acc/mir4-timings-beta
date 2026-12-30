@@ -86,6 +86,23 @@ export function getServerDate(utcOffset: number): Date {
 }
 
 /**
+ * Return the Monday "YYYY-MM-DD" week key in Server Time for the given UTC offset.
+ * Rolls over at Monday 00:00 Server Time (Sunday 23:59 stays on the previous Monday).
+ */
+export function getServerWeekKey(serverOffset: number, now: Date = new Date()): string {
+  const shifted = new Date(now.getTime() + serverOffset * 3600000);
+  const day = shifted.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  const diffToMonday = (day + 6) % 7;
+  const monday = new Date(
+    Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate() - diffToMonday)
+  );
+  const year = monday.getUTCFullYear();
+  const month = String(monday.getUTCMonth() + 1).padStart(2, "0");
+  const date = String(monday.getUTCDate()).padStart(2, "0");
+  return `${year}-${month}-${date}`;
+}
+
+/**
  * Convert "HH:MM" to minutes since midnight
  */
 export function toMinutes(time: string): number {
